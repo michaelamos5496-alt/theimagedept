@@ -13,6 +13,11 @@
       window.scrollTo(0, 0);
       window.addEventListener('load', function () { window.scrollTo(0, 0); });
     }
+    // Backup for browsers (e.g. Safari) that restore the scroll spot anyway: reset it on the way out.
+    window.addEventListener('pagehide', function () {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+    });
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
