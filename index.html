@@ -184,11 +184,57 @@
     transition: font-size 0.85s cubic-bezier(0.51, 0, 0.08, 1), opacity 0.18s ease-in;
   }
 
-  .glance-track { scrollbar-width: none; -ms-overflow-style: none; }
-  .glance-track::-webkit-scrollbar { display: none; }
-  .glance-track.dragging { cursor: grabbing; }
-  .glance-track.dragging a { pointer-events: none; }
-  .glance-card { border-radius: 0; }
+  /* Portfolio bento grid. Desktop: a big feature top-left mirrored by a tall tile bottom-right. */
+  .bento { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .bento-tile { aspect-ratio: 4 / 3; }
+  @media (min-width: 768px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .bento-tile:first-child { grid-column: span 2; aspect-ratio: 16 / 9; }
+  }
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-rows: clamp(220px, 22vw, 320px);
+      grid-template-areas:
+        "a a a a b b"
+        "a a a a c c"
+        "d d e e f f"
+        "g g g g f f";
+    }
+    .bento-tile, .bento-tile:first-child { aspect-ratio: auto; grid-column: auto; }
+    .bento-tile:nth-child(1) { grid-area: a; }
+    .bento-tile:nth-child(2) { grid-area: b; }
+    .bento-tile:nth-child(3) { grid-area: c; }
+    .bento-tile:nth-child(4) { grid-area: d; }
+    .bento-tile:nth-child(5) { grid-area: e; }
+    .bento-tile:nth-child(6) { grid-area: f; }
+    .bento-tile:nth-child(7) { grid-area: g; }
+  }
+  .bento-tile { position: relative; display: block; overflow: hidden; background: #131518; color: #fff; isolation: isolate; }
+  .bento-media { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(0.25, 1, 0.4, 1); }
+  .bento-tile:hover .bento-media, .bento-tile:focus-visible .bento-media { transform: scale(1.04); }
+  /* Iframes render at desktop width and are scaled down by JS to fit the tile */
+  .bento-frame { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; pointer-events: none; transform-origin: 0 0; background: #f4f4f4; }
+  .bento-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .bento-info {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    padding: 4.5rem 1.25rem 1.25rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.78) 50%, rgba(0,0,0,0) 100%);
+  }
+  .bento-desc {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    max-height: 0; opacity: 0; margin-top: 0;
+    transition: max-height 0.5s ease, opacity 0.4s ease, margin-top 0.5s ease;
+  }
+  .bento-tile:hover .bento-desc, .bento-tile:focus-visible .bento-desc { max-height: 3.5em; opacity: 1; margin-top: 0.4rem; }
+  @media (hover: none) { .bento-desc { max-height: 3.5em; opacity: 1; margin-top: 0.4rem; } }
+  .bento-arrow {
+    flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center;
+    border: 1px solid rgba(255,255,255,0.3); font-size: 1rem;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.4s cubic-bezier(0.25, 1, 0.4, 1);
+  }
+  .bento-tile:hover .bento-arrow, .bento-tile:focus-visible .bento-arrow { background: #6d5bf5; border-color: #6d5bf5; transform: rotate(45deg); }
+  .bento-tile:focus-visible { outline: 2px solid #6d5bf5; outline-offset: 3px; }
 
 
   .approach-step { opacity: 0.35; transition: opacity 0.5s ease; }
@@ -197,6 +243,15 @@
 
   /* Placeholder gradient behind the hero video — swap in your own footage at brand_assets/coding.mp4 */
   #expand-pin { background: radial-gradient(120% 100% at 50% 100%, #2a2440 0%, #100e1c 55%, #000 100%); }
+  /* Mobile nav menu */
+  #nav-toggle { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 28px; height: 28px; }
+  #nav-toggle span { display: block; height: 1.5px; background: #fff; transition: transform .35s ease, opacity .25s ease; }
+  #nav.menu-open #nav-toggle span:nth-child(1) { transform: translateY(3.25px) rotate(45deg); }
+  #nav.menu-open #nav-toggle span:nth-child(2) { transform: translateY(-3.25px) rotate(-45deg); }
+  #nav-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(0.25, 1, 0.4, 1); }
+  #nav.menu-open #nav-menu { grid-template-rows: 1fr; }
+  #nav-menu > div { overflow: hidden; }
+  @media (min-width: 768px) { #nav-toggle, #nav-menu { display: none; } }
 </style>
 </head>
 
@@ -217,11 +272,25 @@
       <span class="logo-text"><span class="lk">T</span><span class="lg">h</span><span class="lg">e</span><span class="lk">I</span><span class="lg">m</span><span class="lg">a</span><span class="lg">g</span><span class="lg">e</span><span class="lk">D</span><span class="lg">e</span><span class="lg">p</span><span class="lg">t</span></span>
     </a>
     <div class="hidden md:flex items-center gap-8 text-sm text-white/70">
+      <a href="index.html#glance" class="uline hover:text-white transition-colors" data-hover>Portfolio</a>
       <a href="projects.html" class="uline hover:text-white transition-colors" data-hover>Projects</a>
       <a href="faq.html" class="uline hover:text-white transition-colors" data-hover>FAQ</a>
     </div>
-    <a href="contact.html" class="text-sm underline underline-offset-4 decoration-white/40 hover:decoration-blue hover:text-blue transition-colors" data-hover>Let's talk <svg class="inline-block w-[0.68em] h-[0.68em] -translate-y-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <div class="flex items-center gap-5">
+      <a href="contact.html" class="text-sm underline underline-offset-4 decoration-white/40 hover:decoration-blue hover:text-blue transition-colors" data-hover>Let's talk <svg class="inline-block w-[0.68em] h-[0.68em] -translate-y-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <button id="nav-toggle" type="button" class="md:hidden" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+    </div>
   </nav>
+  <div id="nav-menu" class="md:hidden bg-black/95 backdrop-blur-md">
+    <div>
+      <div class="flex flex-col px-6 pt-2 pb-6 text-2xl font-medium tracking-tight">
+        <a href="index.html#glance" class="py-3 border-b border-white/10 text-white">Portfolio</a>
+        <a href="projects.html" class="py-3 border-b border-white/10 text-white">Projects</a>
+        <a href="faq.html" class="py-3 border-b border-white/10 text-white">FAQ</a>
+        <a href="contact.html" class="py-3 border-b border-white/10 text-white">Contact</a>
+      </div>
+    </div>
+  </div>
 </header>
 
 <main id="top">
@@ -299,143 +368,121 @@
     </div>
   </section>
 
-  <!-- CHAPTER 4a (WHITE): AT A GLANCE — horizontal card strip -->
+  <!-- CHAPTER 4a (WHITE): PORTFOLIO — bento grid -->
   <section id="glance" class="bg-sand text-ink pb-28 md:pb-40">
     <div class="px-6 md:px-10">
       <div class="border-t border-ink/10 pt-5 pb-8 flex flex-wrap items-center justify-between gap-4">
         <span class="reveal-up">Portfolio.</span>
         <a href="mailto:michael.amos5496@gmail.com" class="reveal-up hover:text-blue transition-colors" data-hover>EMAIL</a>
       </div>
-    </div>
 
-    <div class="glance-track flex items-start gap-4 overflow-x-auto px-6 md:px-10 pb-2 cursor-grab select-none">
-
-      <!-- Portfolio: Efuab -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <div class="bento">
+      <a href="https://www.kwesiapentengmensah.com/" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://www.kwesiapentengmensah.com/" title="Kwesi Apenteng-Mensah preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">01 &middot; Film Director</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">Kwesi Apenteng-Mensah</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A portfolio site for a film director whose clients include Uber, The World Bank and MTN Ghana.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">efuab.com</div>
+          <span class="sr-only">Visit kwesiapentengmensah.com (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden" style="height:300px;background:#f4f4f4;">
-          <iframe src="https://www.efuab.com" title="Efuab preview" loading="lazy" tabindex="-1" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:700px;border:0;pointer-events:none;"></iframe>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">Efuab &mdash; Luxury Beauty Studio</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A booking-ready site for a premium lash, makeup &amp; bridal beauty studio in Accra.</p>
-          <a href="https://www.efuab.com" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
-      <!-- Portfolio: BrandMotion Studios -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <a href="https://www.efuab.com" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://www.efuab.com" title="Efuab preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">02 &middot; Luxury Beauty Studio</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">Efuab</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A booking-ready site for a premium lash, makeup &amp; bridal beauty studio in Accra.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">brandmotionstudios.com</div>
+          <span class="sr-only">Visit efuab.com (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden" style="height:300px;background:#f4f4f4;">
-          <iframe src="https://www.brandmotionstudios.com" title="BrandMotion Studios preview" loading="lazy" tabindex="-1" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:700px;border:0;pointer-events:none;"></iframe>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">BrandMotion Studios &mdash; Film &amp; Brand Content</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A cinematic showcase site for a film studio producing brand films and fashion campaigns across Africa.</p>
-          <a href="https://www.brandmotionstudios.com" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
-      <!-- Portfolio: HERE WE ARE -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <a href="https://www.brandmotionstudios.com" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://www.brandmotionstudios.com" title="BrandMotion Studios preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">03 &middot; Film &amp; Brand Content</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">BrandMotion Studios</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A cinematic showcase site for a film studio producing brand films and fashion campaigns across Africa.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">hereweare.vercel.app</div>
+          <span class="sr-only">Visit brandmotionstudios.com (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden" style="height:300px;background:#f4f4f4;">
-          <iframe src="https://hereweare.vercel.app/" title="HERE WE ARE preview" loading="lazy" tabindex="-1" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:700px;border:0;pointer-events:none;"></iframe>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">HERE WE ARE &mdash; Visual Storytelling Studio</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A cinematic portfolio site for a photography &amp; film studio shooting brand, culture, and documentary work.</p>
-          <a href="https://hereweare.vercel.app/" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
-      <!-- Portfolio: Aggor Yorm -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <a href="https://hereweare.vercel.app/" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://hereweare.vercel.app/" title="HERE WE ARE preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">04 &middot; Visual Storytelling</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">HERE WE ARE</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A cinematic portfolio site for a photography &amp; film studio shooting brand, culture, and documentary work.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">aggoryorm.com</div>
+          <span class="sr-only">Visit hereweare.vercel.app (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden" style="height:300px;background:#f4f4f4;">
-          <iframe src="https://aggoryorm.com/" title="Aggor Yorm preview" loading="lazy" tabindex="-1" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:700px;border:0;pointer-events:none;"></iframe>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">Aggor Yorm &mdash; Media Producer &amp; Director</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A portfolio site for a creative director crafting African stories across TV, documentary, and branded content.</p>
-          <a href="https://aggoryorm.com/" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
-      <!-- Portfolio: Besties Africa -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <a href="https://aggoryorm.com/" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://aggoryorm.com/" title="Aggor Yorm preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">05 &middot; Media Producer &amp; Director</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">Aggor Yorm</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A portfolio site for a creative director crafting African stories across TV, documentary, and branded content.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">bestiesafrica.com</div>
+          <span class="sr-only">Visit aggoryorm.com (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden" style="height:300px;background:#f4f4f4;">
-          <iframe src="https://www.bestiesafrica.com/" title="Besties Africa preview" loading="lazy" tabindex="-1" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:700px;border:0;pointer-events:none;"></iframe>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">Besties Africa &mdash; Community for Girls</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A community site empowering girls across Africa to build confidence, friendships, and creativity through mentorship.</p>
-          <a href="https://www.bestiesafrica.com/" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
-      <!-- Portfolio: Outta Rentals (site blocks iframes, so a static panel replaces the live preview) -->
-      <div class="glance-card flex-shrink-0 w-[85vw] md:w-[420px] h-[500px] bg-white overflow-hidden flex flex-col" data-hover>
-        <div class="flex items-center gap-2.5 px-4 py-2.5 flex-shrink-0" style="background:#f1f3f4;">
-          <div class="flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f57;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#febc2e;"></span>
-            <span class="w-2.5 h-2.5 rounded-full" style="background:#28c840;"></span>
+      <a href="https://www.bestiesafrica.com/" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><iframe src="https://www.bestiesafrica.com/" title="Besties Africa preview" loading="lazy" tabindex="-1" aria-hidden="true" class="bento-frame"></iframe></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">06 &middot; Community for Girls</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">Besties Africa</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A community site empowering girls across Africa to build confidence, friendships, and creativity through mentorship.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </div>
-          <div class="flex-1 bg-white rounded-full px-3 py-1 text-xs truncate" style="border:1px solid #dadce0;color:#555;">outtarentals.com</div>
+          <span class="sr-only">Visit bestiesafrica.com (opens in a new tab)</span>
         </div>
-        <div class="relative flex-shrink-0 overflow-hidden flex items-center justify-center" style="height:300px;background:#0a0a0a;">
-          <span class="text-white font-bold tracking-[0.2em] text-2xl">OUTTA RENTALS</span>
-        </div>
-        <div class="p-5 flex-1 flex flex-col min-h-0">
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-ink/40 mb-1.5">Selected work</p>
-          <p class="text-base font-semibold mb-1.5">Outta Rentals &mdash; Production Equipment</p>
-          <p class="text-sm text-ink/50 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">A rental site for a premium film and photography equipment company: cameras, lenses, lighting, grip and audio.</p>
-          <a href="https://www.outtarentals.com" target="_blank" rel="noopener noreferrer" class="mt-auto text-sm underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors">Visit site &rarr;</a>
-        </div>
-      </div>
+      </a>
 
+      <!-- Site blocks iframes, so a screenshot stands in for the live preview -->
+      <a href="https://www.outtarentals.com" target="_blank" rel="noopener noreferrer" class="bento-tile" data-hover>
+        <div class="bento-media"><img src="brand_assets/projects/outtarentals-home.png" alt="Outta Rentals home page" loading="lazy" draggable="false" class="bento-img" /></div>
+        <div class="bento-info">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-1.5">07 &middot; Production Equipment</p>
+              <p class="text-lg md:text-xl font-medium tracking-tight truncate">Outta Rentals</p>
+              <p class="bento-desc text-sm text-white/60 leading-relaxed">A rental site for a premium film and photography equipment company: cameras, lenses, lighting, grip and audio.</p>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
+          </div>
+          <span class="sr-only">Visit outtarentals.com (opens in a new tab)</span>
+        </div>
+      </a>
+      </div>
     </div>
   </section>
 
@@ -797,85 +844,26 @@
     lenis.on('scroll', onScroll);
   })();
 
-  // "At a glance" strip: cards stagger in, the strip drifts on its own
-  // (slow continuous auto-scroll, seamless loop), and you can still grab it.
-  document.querySelectorAll('.glance-track').forEach(function (track) {
-    const isStatic = track.classList.contains('static');
-
-    gsap.from(track.querySelectorAll('.glance-card'), {
-      opacity: 0, y: 36, duration: 0.9, stagger: 0.08, ease: 'power3.out',
-      scrollTrigger: { trigger: track, start: 'top 85%' },
+  // Portfolio bento: tiles stagger in; live iframe previews render at desktop width and are
+  // scaled to cover their tile so each site reads as a real screenshot.
+  (function () {
+    const tiles = document.querySelectorAll('.bento-tile');
+    if (!tiles.length) return;
+    gsap.from(tiles, {
+      opacity: 0, y: 40, duration: 0.9, stagger: 0.08, ease: 'power3.out',
+      scrollTrigger: { trigger: '.bento', start: 'top 85%' },
     });
-
-    let down = false, startX = 0, startScroll = 0;
-    track.addEventListener('pointerdown', (e) => {
-      auto = false;
-      if (e.pointerType !== 'mouse') { scheduleResume(); return; }
-      down = true; startX = e.clientX; startScroll = track.scrollLeft;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!down) return;
-      if (Math.abs(e.clientX - startX) > 4) track.classList.add('dragging');
-      track.scrollLeft = startScroll - (e.clientX - startX);
-    });
-    window.addEventListener('pointerup', () => {
-      if (down) { down = false; setTimeout(() => track.classList.remove('dragging'), 0); }
-      scheduleResume();
-    });
-
-    let auto = !isStatic, wrapDelta = 0, pos = 0, resumeTimer = null;
-    let hovering = false;
-    const SPEED = 60;
-    function scheduleResume() {
-      clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => { if (!hovering && !down) { pos = track.scrollLeft; auto = !isStatic; } }, 2200);
+    function fit(tile) {
+      const f = tile.querySelector('.bento-frame');
+      if (!f) return;
+      const w = tile.clientWidth, h = tile.clientHeight;
+      const s = Math.max(w / 1440, h / 900);
+      f.style.transform = 'scale(' + s + ')';
     }
-    // Delegated (not mouseenter/leave on the track) so hovering a card — including
-    // clones created later by cloneSet() — pauses the drift, but the gaps between
-    // cards don't.
-    track.addEventListener('pointerover', (e) => {
-      if (e.target.closest('.glance-card')) { hovering = true; auto = false; }
-    });
-    track.addEventListener('pointerout', (e) => {
-      const card = e.target.closest('.glance-card');
-      if (card && !card.contains(e.relatedTarget)) { hovering = false; scheduleResume(); }
-    });
-    track.addEventListener('scroll', () => { if (!auto) pos = track.scrollLeft; }, { passive: true });
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+    tiles.forEach((t) => { fit(t); ro.observe(t); });
+  })();
 
-    let last = performance.now();
-    function drift(now) {
-      const dt = Math.min((now - last) / 1000, 0.1);
-      last = now;
-      if (auto && wrapDelta > 0) {
-        pos += SPEED * dt;
-        if (pos >= wrapDelta) pos -= wrapDelta;
-        track.scrollLeft = pos;
-      }
-      requestAnimationFrame(drift);
-    }
-    requestAnimationFrame(drift);
-
-    let cloned = false;
-    function cloneSet() {
-      if (cloned) return;
-      cloned = true;
-      if (isStatic) return;
-      const cards = Array.from(track.children);
-      cards.forEach((card) => {
-        const copy = card.cloneNode(true);
-        copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-        copy.removeAttribute('id');
-        copy.setAttribute('aria-hidden', 'true');
-        copy.style.opacity = '';
-        copy.style.transform = '';
-        track.appendChild(copy);
-      });
-      const clone0 = track.children[cards.length];
-      wrapDelta = clone0.offsetLeft - cards[0].offsetLeft;
-    }
-    window.addEventListener('load', cloneSet, { once: true });
-    setTimeout(cloneSet, 1500);
-  });
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
@@ -890,6 +878,17 @@
       el.addEventListener('pointerenter', () => cur.classList.add('grow'));
       el.addEventListener('pointerleave', () => cur.classList.remove('grow'));
     });
+  })();
+</script>
+<script>
+  // Mobile nav menu toggle
+  (function () {
+    const nav = document.getElementById('nav'), btn = document.getElementById('nav-toggle');
+    if (!nav || !btn) return;
+    function set(open) { nav.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open); }
+    btn.addEventListener('click', () => set(!nav.classList.contains('menu-open')));
+    document.querySelectorAll('#nav-menu a').forEach((a) => a.addEventListener('click', () => set(false)));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
   })();
 </script>
 </body>
