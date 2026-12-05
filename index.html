@@ -205,6 +205,19 @@
   /* Portfolio bento grid. Desktop: a big feature top-left mirrored by a tall tile bottom-right. */
   .bento { display: grid; gap: 12px; grid-template-columns: 1fr; }
   .bento-tile { aspect-ratio: 4 / 3; }
+  /* Mobile: the portfolio is a swipeable slider (one card at a time, the next one peeking in) */
+  @media (max-width: 767px) {
+    .bento {
+      display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; scroll-padding: 0 1.5rem;
+      margin: 0 -1.5rem; padding: 0 1.5rem;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .bento::-webkit-scrollbar { display: none; }
+    .bento-tile { flex: 0 0 85%; aspect-ratio: 4 / 5; scroll-snap-align: start; }
+  }
+  .bento-pager-fill { transition: width 0.35s cubic-bezier(0.25, 1, 0.4, 1); }
+  html.holiday .bento-pager-fill { background: var(--hol-red); }
   @media (min-width: 768px) {
     .bento { grid-template-columns: repeat(2, 1fr); }
     .bento-tile:first-child { grid-column: span 2; aspect-ratio: 16 / 9; }
@@ -552,6 +565,14 @@
           <span class="sr-only">Visit outtarentals.com (opens in a new tab)</span>
         </div>
       </a>
+      </div>
+
+      <!-- Mobile slider pager: counter, progress line, prev/next -->
+      <div class="bento-pager md:hidden mt-6 flex items-center gap-4 text-sm">
+        <span class="tabular-nums text-ink/50"><span class="bento-pager-num text-ink">01</span> / <span class="bento-pager-total">07</span></span>
+        <div class="relative flex-1 h-px bg-ink/15"><div class="bento-pager-fill absolute left-0 top-0 h-px bg-blue" style="width:0%"></div></div>
+        <button type="button" class="bento-prev w-10 h-10 grid place-items-center border border-ink/20" aria-label="Previous project">&larr;</button>
+        <button type="button" class="bento-next w-10 h-10 grid place-items-center border border-ink/20" aria-label="Next project">&rarr;</button>
       </div>
     </div>
   </section>
@@ -946,6 +967,32 @@
     }
     const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
     tiles.forEach((t) => { fit(t); ro.observe(t); });
+
+    // Mobile slider: keep the counter + progress line in step with the swipe, and wire the arrows.
+    const track = document.querySelector('.bento');
+    const num = document.querySelector('.bento-pager-num');
+    const total = document.querySelector('.bento-pager-total');
+    const bar = document.querySelector('.bento-pager-fill');
+    if (total) total.textContent = String(tiles.length).padStart(2, '0');
+    function current() {
+      const step = tiles.length > 1 ? tiles[1].offsetLeft - tiles[0].offsetLeft : 1;
+      return Math.max(0, Math.min(tiles.length - 1, Math.round(track.scrollLeft / step)));
+    }
+    function update() {
+      const max = track.scrollWidth - track.clientWidth;
+      const i = max > 0 && track.scrollLeft >= max - 4 ? tiles.length - 1 : current();
+      if (num) num.textContent = String(i + 1).padStart(2, '0');
+      if (bar) bar.style.width = ((i + 1) / tiles.length) * 100 + '%';
+    }
+    function go(dir) {
+      const i = Math.max(0, Math.min(tiles.length - 1, current() + dir));
+      track.scrollTo({ left: tiles[i].offsetLeft - tiles[0].offsetLeft, behavior: 'smooth' });
+    }
+    track.addEventListener('scroll', update, { passive: true });
+    const prev = document.querySelector('.bento-prev'), next = document.querySelector('.bento-next');
+    if (prev) prev.addEventListener('click', () => go(-1));
+    if (next) next.addEventListener('click', () => go(1));
+    update();
   })();
 
 
