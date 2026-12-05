@@ -255,6 +255,25 @@
   .bento-tile:focus-visible { outline: 2px solid #6d5bf5; outline-offset: 3px; }
 
 
+  /* Services: three columns; on hover a dark panel rises from the bottom of the card */
+  .svc { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: 2rem 0 2.25rem; border-bottom: 1px solid rgba(19,21,24,0.15); isolation: isolate; transition: color 0.4s ease; }
+  .svc::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #131518; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.55s cubic-bezier(0.25, 1, 0.4, 1); }
+  .svc-title { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  .svc-desc { color: rgba(19,21,24,0.6); line-height: 1.65; transition: color 0.4s ease; }
+  .svc-more { margin-top: auto; padding-top: 1rem; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.45rem; }
+  .svc-more svg { transition: transform 0.4s cubic-bezier(0.25, 1, 0.4, 1); }
+  @media (min-width: 768px) {
+    .svc { padding: 2.5rem 2rem 2.75rem; border-bottom: 0; }
+    .svc + .svc { border-left: 1px solid rgba(19,21,24,0.15); }
+  }
+  @media (hover: hover) {
+    .svc:hover { color: #fff; }
+    .svc:hover::before { transform: scaleY(1); }
+    .svc:hover .svc-desc { color: rgba(255,255,255,0.65); }
+    .svc:hover .svc-more svg { transform: rotate(45deg); }
+  }
+  .svc:focus-visible { outline: 2px solid #6d5bf5; outline-offset: -2px; }
+
   .approach-step { opacity: 0.35; transition: opacity 0.5s ease; }
   .approach-step.active { opacity: 1; }
   .approach-track-fill { transition: height 0.1s linear; }
@@ -271,6 +290,9 @@
   #nav-menu > div { overflow: hidden; }
   @media (min-width: 768px) { #nav-toggle, #nav-menu { display: none; } }
 </style>
+<!-- Holiday theme: switches itself on Dec 1 – Jan 6 -->
+<link rel="stylesheet" href="holiday.css" />
+<script src="holiday.js"></script>
 </head>
 
 <body class="grain overflow-x-hidden w-full max-w-full antialiased">
@@ -352,7 +374,37 @@
     <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-10 text-sm leading-relaxed">
       <span class="text-ink/40">Tomorrow's tools, today.</span>
       <p class="text-ink/70">Every website, system, and automation is built from scratch — no page builders, no bloated software. That means faster load times, cleaner workflows, and something that's genuinely yours.</p>
-      <p class="text-ink/70">We only take on a handful of projects at once, so each one gets real attention. You work directly with the person building it.<br/><a href="about.html" class="inline-block mt-3 underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors" data-hover>Get to know us <svg class="inline-block w-[0.68em] h-[0.68em] -translate-y-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
+      <p class="text-ink/70">We only take on a handful of projects at once, so each one gets real attention. You work directly with the person building it.<br/><a href="#services" class="inline-block mt-3 underline underline-offset-4 decoration-ink/30 hover:text-blue hover:decoration-blue transition-colors" data-hover>See what we build <svg class="inline-block w-[0.68em] h-[0.68em] -translate-y-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3 (WHITE): SERVICES — the three things we build -->
+  <section id="services" class="bg-sand text-ink pt-24 md:pt-32 px-6 md:px-10">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 md:mb-16">
+        <h2 class="reveal-up text-5xl md:text-7xl tracking-tight font-light">What we build.</h2>
+        <p class="reveal-up max-w-sm text-ink/60 leading-relaxed">Three things under one roof, so your site, your systems and the work between them actually fit together.</p>
+      </div>
+      <div class="grid md:grid-cols-3 border-t border-ink/15">
+        <a href="contact.html" class="svc reveal-up" data-hover>
+          <span class="text-sm text-blue font-semibold">01</span>
+          <h3 class="svc-title">Websites</h3>
+          <p class="svc-desc">Custom-coded sites with a look that&rsquo;s yours alone, built to load fast and turn visitors into enquiries. No templates, no page builders.</p>
+          <span class="svc-more">Start a website <svg class="w-[0.7em] h-[0.7em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+        <a href="contact.html" class="svc reveal-up" data-hover>
+          <span class="text-sm text-blue font-semibold">02</span>
+          <h3 class="svc-title">Management systems</h3>
+          <p class="svc-desc">Booking, inventory, client and property dashboards shaped around how your business actually runs, not the other way round.</p>
+          <span class="svc-more">Plan a system <svg class="w-[0.7em] h-[0.7em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+        <a href="contact.html" class="svc reveal-up" data-hover>
+          <span class="text-sm text-blue font-semibold">03</span>
+          <h3 class="svc-title">Automation</h3>
+          <p class="svc-desc">Follow-ups, reminders, reports and data entry handled quietly in the background, so your team gets its hours back.</p>
+          <span class="svc-more">Automate something <svg class="w-[0.7em] h-[0.7em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -525,7 +577,7 @@
     <div id="shader-canvas-container" style="position:absolute; inset:0; z-index:0;"></div>
     <div style="position:absolute; inset:0; z-index:1; background:rgba(0,0,0,0.52); pointer-events:none;"></div>
     <div style="position:relative; z-index:2; padding:6em 2em; text-align:center; max-width:72rem; margin:0 auto;">
-      <p style="color:#6d5bf5; font-size:0.8125em; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:1.25em;">Let's Build It</p>
+      <p class="cta-eyebrow" data-holiday-text="New year, new site" style="color:#6d5bf5; font-size:0.8125em; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:1.25em;">Let's Build It</p>
       <h2 style="font-size:clamp(2.25rem,5vw,4rem); font-weight:700; letter-spacing:-0.03em; color:#fff; margin-bottom:0.75em; line-height:1.08;">
         Your Vision, Built Right.
       </h2>
@@ -587,6 +639,8 @@
 
 <script>
   gsap.registerPlugin(ScrollTrigger);
+  // Don't let ScrollTrigger put back an old scroll spot on reload (see the head script).
+  ScrollTrigger.clearScrollMemory('manual');
 
   const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
@@ -623,7 +677,13 @@
       onComplete: () => {
         gsap.to(pre, {
           yPercent: -100, duration: 0.9, ease: 'power4.inOut', delay: 0.15,
-          onComplete: () => { pre.remove(); lenis.start(); ScrollTrigger.refresh(); },
+          onComplete: () => {
+            pre.remove();
+            // Start at the hero unless the page was opened for a section (e.g. index.html#glance).
+            // Catches browsers that restored the old scroll spot while the preloader was up.
+            if (!location.hash) { window.scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); }
+            lenis.start(); ScrollTrigger.refresh();
+          },
         });
         gsap.to('.mm-l', { yPercent: 0, duration: 1.3, ease: 'power4.out', stagger: 0.07, delay: 0.5 });
         gsap.to('.hero-fade', { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: 'power2.out', delay: 1.0 });
@@ -797,11 +857,13 @@
         if (ripples.length > 25) ripples.shift();
       }, { passive: true });
 
+      // Ripple glow colour: brand purple, or warm gold while the holiday theme is on.
+      var ACC = document.documentElement.classList.contains('holiday') ? [242, 193, 78] : [109, 91, 245];
       function lineColor(g) {
         var a = 0.05 + g * 0.5;
-        var r = Math.round(255 - g * (255 - 109));
-        var gg = Math.round(255 - g * (255 - 91));
-        var b = Math.round(255 - g * (255 - 245));
+        var r = Math.round(255 - g * (255 - ACC[0]));
+        var gg = Math.round(255 - g * (255 - ACC[1]));
+        var b = Math.round(255 - g * (255 - ACC[2]));
         return 'rgba(' + r + ',' + gg + ',' + b + ',' + a + ')';
       }
 
