@@ -181,7 +181,7 @@
   .mega-link:hover { color: #6d5bf5; }
 
 
-  #cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #6d5bf5; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); transition: width .3s, height .3s, opacity .3s; }
+  #cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; mix-blend-mode: difference; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); transition: width .3s, height .3s, opacity .3s; }
   #cursor.grow { width: 56px; height: 56px; opacity: .3; }
   @media (hover: none) { #cursor { display: none; } }
 
@@ -363,9 +363,8 @@
   <!-- CHAPTER 1 (BLACK): GIANT WORDMARK HERO -->
   <section id="hero" class="bg-black pt-24 md:pt-28 pb-0">
     <h1 class="line-mask"><span class="line-inner megamark">theimagedept<span class="text-blue">.</span></span></h1>
-    <div class="hero-fade flex flex-col md:flex-row justify-between gap-4 px-6 md:px-10 pt-8 pb-10 text-sm text-white/60 opacity-0">
-      <span>Design, Systems,<br class="hidden md:block"/> Automation.</span>
-      <span class="max-w-xs md:text-right">Custom websites, management systems & automations for businesses — fast, built to turn visitors into customers.</span>
+    <div class="hero-fade px-6 md:px-7 pt-8 pb-10 opacity-0">
+      <p class="max-w-[46rem] text-xl md:text-[28px] leading-[1.6] font-light tracking-[0.01em] text-white/70">Turning businesses into unforgettable brands online. Websites, systems and automation, designed and built to convert.</p>
     </div>
   </section>
 
