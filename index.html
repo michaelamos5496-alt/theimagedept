@@ -184,6 +184,9 @@
   #cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; mix-blend-mode: difference; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); transition: width .3s, height .3s, opacity .3s; }
   #cursor.grow { width: 56px; height: 56px; opacity: .3; }
   @media (hover: none) { #cursor { display: none; } }
+  #hero-trail { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #hero-trail img { position: absolute; top: 0; left: 0; width: clamp(160px, 18vw, 280px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; opacity: 0; will-change: transform, opacity; }
+  #hero > *:not(#hero-trail) { position: relative; z-index: 1; }
 
   .card-media { overflow:hidden; }
   .card-media img { transition: transform 0.9s cubic-bezier(.16,1,.3,1); }
@@ -361,7 +364,8 @@
 <main id="top">
 
   <!-- CHAPTER 1 (BLACK): GIANT WORDMARK HERO -->
-  <section id="hero" class="bg-black pt-24 md:pt-28 pb-0">
+  <section id="hero" class="relative overflow-hidden bg-black pt-24 md:pt-28 pb-0">
+    <div id="hero-trail" aria-hidden="true"></div>
     <h1 class="line-mask"><span class="line-inner megamark">theimagedept<span class="text-blue">.</span></span></h1>
     <div class="hero-fade px-6 md:px-7 pt-8 pb-10 opacity-0">
       <p class="max-w-[46rem] text-xl md:text-[28px] leading-[1.6] font-light tracking-[0.01em] text-white/70">Turning businesses into unforgettable brands online. Websites, systems and automation, designed and built to convert.</p>
@@ -1017,6 +1021,32 @@
   });
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
+
+  // Hero image trail: project shots pop up behind the cursor and fade out.
+  (function () {
+    const hero = document.getElementById('hero'), layer = document.getElementById('hero-trail');
+    if (!hero || !layer || !window.matchMedia('(hover: hover)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const srcs = ['brand_assets/projects/cart2chat-home.png', 'brand_assets/projects/onedesk-login.png', 'brand_assets/projects/outtarentals-home.png'];
+    const pool = Array.from({ length: 8 }, () => {
+      const img = new Image(); img.alt = ''; img.decoding = 'async'; layer.appendChild(img); return img;
+    });
+    let i = 0, lastX = null, lastY = null, z = 1;
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (lastX !== null && Math.hypot(x - lastX, y - lastY) < 90) return;
+      lastX = x; lastY = y;
+      const img = pool[i % pool.length];
+      img.src = srcs[i % srcs.length]; i++;
+      img.style.zIndex = z++;
+      gsap.killTweensOf(img);
+      gsap.timeline()
+        .set(img, { x: x, y: y, xPercent: -50, yPercent: -50, scale: 0.6, opacity: 0, rotate: gsap.utils.random(-6, 6) })
+        .to(img, { scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out' })
+        .to(img, { scale: 0.85, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.35');
+    });
+    hero.addEventListener('pointerleave', () => { lastX = lastY = null; });
+  })();
 
   // Cursor dot
   (function () {
