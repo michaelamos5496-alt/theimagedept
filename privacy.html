@@ -97,7 +97,7 @@
   #nav.menu-open #nav-toggle span:nth-child(1) { transform: translateY(3.25px) rotate(45deg); }
   #nav.menu-open #nav-toggle span:nth-child(2) { transform: translateY(-3.25px) rotate(-45deg); }
 
-  .megamark { font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; font-size: 15.5vw; white-space: nowrap; text-align: center; user-select: none; }
+  .megamark { display: flex; justify-content: center; font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; font-size: 15.5vw; white-space: nowrap; user-select: none; padding-bottom: 0.24em; }
 
   html.holiday { --accent: 229 56 59; }
   html.holiday #nav .hol-ribbon { border-radius: 0; }
@@ -216,7 +216,7 @@
 
 
   <footer class="overflow-hidden px-6 pt-16 md:px-12 lg:px-20 xl:px-32">
-    <div class="mx-auto grid max-w-[2200px] gap-10 text-sm sm:grid-cols-2 md:grid-cols-4">
+    <div class="mx-auto grid max-w-4xl gap-10 text-center text-sm sm:grid-cols-2 md:grid-cols-4">
       <div>
         <p class="mb-3 font-mono text-[9px] uppercase tracking-widest text-muted">Contact</p>
         <ul class="space-y-1.5 font-bold">
@@ -248,11 +248,11 @@
         </ul>
       </div>
     </div>
-    <div class="mx-auto mt-14 flex max-w-[2200px] flex-wrap justify-between gap-4 border-t border-line/60 pt-6 font-mono text-[10px] uppercase tracking-widest text-muted">
+    <div class="mx-auto mt-14 flex max-w-[2200px] flex-col items-center justify-center gap-2 border-t border-line/60 pt-6 text-center font-mono text-[10px] uppercase tracking-widest text-muted sm:flex-row sm:flex-wrap sm:gap-x-8">
       <span>&copy; 2026 TheImageDept. All rights reserved.</span>
       <span>Developed by TheImageDept.</span>
     </div>
-    <div id="wordmark" class="megamark mt-8 -mb-[2vw]">theimagedept<span class="text-accent text-blue">.</span></div>
+    <div id="wordmark" class="megamark mt-8">theimagedept<span class="text-accent text-blue">.</span></div>
   </footer>
 
 </main>
