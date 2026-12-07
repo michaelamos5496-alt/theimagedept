@@ -109,6 +109,17 @@
 
   .megamark { font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; font-size: 15.5vw; white-space: nowrap; text-align: center; user-select: none; }
 
+  /* Mobile: card groups become swipeable sliders (next card peeks in) with a pager underneath */
+  @media (max-width: 767px) {
+    .m-slider { display: flex !important; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 1.5rem; margin-left: -1.5rem !important; margin-right: -1.5rem !important; padding-left: 1.5rem !important; padding-right: 1.5rem !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .m-slider::-webkit-scrollbar { display: none; }
+    .m-slider > * { flex: 0 0 85%; min-width: 0; scroll-snap-align: start; }
+    .m-slider::after { content: ""; flex: 0 0 1px; }
+  }
+  .m-pager { display: none; }
+  @media (max-width: 767px) { .m-pager { display: flex; } }
+  .m-pager-fill { transition: width .35s cubic-bezier(.25,1,.4,1); }
+
   html.holiday { --accent: 229 56 59; }
   html.holiday #nav .hol-ribbon { border-radius: 0; }
   .card-arrow { transition: transform .45s cubic-bezier(.25,1,.4,1); }
@@ -178,7 +189,7 @@
     </div>
   </section>
   <section class="px-6 md:px-12 lg:px-20 xl:px-32 pb-24 md:pb-32">
-    <div class="mx-auto grid max-w-[2200px] gap-4 md:grid-cols-2 md:gap-6">
+    <div data-mslider class="m-slider mx-auto grid max-w-[2200px] gap-4 md:grid-cols-2 md:gap-6">
       <a href="mailto:michael.amos5496@gmail.com" class="contact-card group reveal-up relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[2rem] bg-fg p-8 text-bg md:min-h-[420px] md:p-12" data-hover>
         <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/40 blur-[90px]"></div>
         <div class="relative flex items-start justify-between">
@@ -306,6 +317,47 @@
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
+
+  // Mobile sliders: counter, progress line and arrows under each swipeable card row
+  document.querySelectorAll('[data-mslider]').forEach((track) => {
+    const pager = document.createElement('div');
+    pager.className = 'm-pager mt-6 items-center gap-4 text-sm';
+    pager.innerHTML = '<span class="font-mono text-[11px] tabular-nums text-muted"><span class="m-num text-fg">01</span> / <span class="m-total">01</span></span>' +
+      '<div class="relative h-px flex-1 bg-line"><div class="m-pager-fill absolute left-0 top-0 h-px bg-accent" style="width:0%"></div></div>' +
+      '<button type="button" class="m-prev grid h-10 w-10 place-items-center rounded-full border border-line" aria-label="Previous">&larr;</button>' +
+      '<button type="button" class="m-next grid h-10 w-10 place-items-center rounded-full border border-line" aria-label="Next">&rarr;</button>';
+    track.after(pager);
+    const num = pager.querySelector('.m-num'), total = pager.querySelector('.m-total'), bar = pager.querySelector('.m-pager-fill');
+    const items = () => Array.from(track.children).filter((el) => el.offsetParent !== null);
+    function current(list) {
+      const max = track.scrollWidth - track.clientWidth;
+      if (max > 0 && track.scrollLeft >= max - 4) return list.length - 1;
+      const x = track.scrollLeft + list[0].offsetLeft;
+      let best = 0;
+      list.forEach((el, i) => { if (Math.abs(el.offsetLeft - x) < Math.abs(list[best].offsetLeft - x)) best = i; });
+      return best;
+    }
+    function update() {
+      const list = items();
+      pager.style.visibility = list.length > 1 ? '' : 'hidden';
+      if (!list.length) return;
+      const i = current(list);
+      num.textContent = String(i + 1).padStart(2, '0');
+      total.textContent = String(list.length).padStart(2, '0');
+      bar.style.width = ((i + 1) / list.length) * 100 + '%';
+    }
+    function go(dir) {
+      const list = items(); if (!list.length) return;
+      const i = Math.max(0, Math.min(list.length - 1, current(list) + dir));
+      track.scrollTo({ left: list[i].offsetLeft - list[0].offsetLeft, behavior: 'smooth' });
+    }
+    track.addEventListener('scroll', update, { passive: true });
+    pager.querySelector('.m-prev').addEventListener('click', () => go(-1));
+    pager.querySelector('.m-next').addEventListener('click', () => go(1));
+    window.addEventListener('resize', update);
+    document.addEventListener('mslider:update', update);
+    update();
+  });
 </script>
 </body>
 </html>
